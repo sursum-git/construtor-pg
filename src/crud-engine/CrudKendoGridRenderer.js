@@ -33,6 +33,7 @@
           this.resolveInitialRead = resolve;
           this.rejectInitialRead = reject;
         });
+      if (this.definition.grid.hierarchyTree === true) this.renderHierarchy(container);
       const panel = $("<section class=\"crud-grid-panel\"></section>").appendTo(container);
       const gridElement = $("<div class=\"crud-grid\"></div>")
         .attr("id", this.definition.grid.id || "crudGrid")
@@ -51,7 +52,63 @@
       return this.grid;
     }
 
+    renderHierarchy(container) {
+      const panel = $('<section class="crud-hierarchy crud-grid-panel"></section>').appendTo(container);
+      const bar = $('<div class="crud-hierarchy-bar"></div>').appendTo(panel);
+      const today = global.kendo.toString(new Date(), "yyyy-MM-dd");
+      const label = $("<label>Data de referência </label>").appendTo(bar);
+      this.reference = $('<input type="date" required>').val(today).appendTo(label).on("change", () => {
+        if (this.reference[0].checkValidity()) this.grid.dataSource.read();
+        else this.clearHierarchy("Informe uma data válida.");
+      });
+      this.treeHost = $('<div class="crud-hierarchy-body"></div>').appendTo(panel);
+      this.treeStatus = $('<span role="status"></span>').appendTo(bar);
+      for (const [title, action] of [["Expandir tudo", "expand"], ["Recolher tudo", "collapse"]]) {
+        $('<button type="button" class="k-button k-button-md k-rounded-md k-button-solid k-button-solid-base"></button>')
+          .text(title).appendTo(bar).on("click", () => {
+            if (this.tree) this.tree[action](".k-treeview-item");
+          });
+      }
+      $("<strong>Histórico de vínculos</strong>").insertAfter(panel);
+    }
+
+    clearHierarchy(message) {
+      if (this.tree) this.tree.destroy();
+      this.tree = null;
+      this.treeHost.empty();
+      this.treeStatus.text(message);
+    }
+
+    showHierarchy(rows) {
+      this.clearHierarchy("Não foi possível exibir a hierarquia.");
+      if (!Array.isArray(rows)) return;
+      const nodes = new Map();
+      for (const row of rows) {
+        if (row.id == null || nodes.has(row.id)) return;
+        nodes.set(row.id, {text: String(row.text), expanded: true, items: []});
+      }
+      const roots = [];
+      for (const row of rows) {
+        const parent = nodes.get(row.parentId);
+        if (row.parentId != null && !parent) return;
+        (parent ? parent.items : roots).push(nodes.get(row.id));
+      }
+      // Uma componente cíclica não é alcançável a partir das raízes.
+      const pending = roots.slice();
+      for (const node of pending) node.items.forEach(child => pending.push(child));
+      if (pending.length !== rows.length) return;
+      if (!rows.length) return this.clearHierarchy("Nenhum vínculo nesta data.");
+      this.tree = $("<div></div>").appendTo(this.treeHost).kendoTreeView({
+        dataSource: roots, loadOnDemand: false, animation: false
+      }).data("kendoTreeView");
+      this.treeStatus.text(rows.length + " registros");
+    }
+
     destroy() {
+      if (this.treeHost) {
+        this.clearHierarchy("");
+        this.reference = null;
+      }
       this.closeRowActionsMenu();
       if (this.grid && this.grid.tbody) {
         this.grid.tbody.off(".crudRowOpen");
@@ -926,6 +983,10 @@
             const payload = Object.assign({}, options.data || {}, {
               filters: this.filters
             });
+            if (this.reference) {
+              this.clearHierarchy("Carregando hierarquia…");
+              payload.referencia = this.reference.val();
+            }
             this.httpClient.request({
               url: endpoint.url,
               method: endpoint.method || "GET",
@@ -937,9 +998,11 @@
                   this.batchOriginals.set(String(row[this.definition.dataModel.primaryKey]), this.batchOriginalValues(row));
                 });
               }
+              if (this.reference && payload.referencia === this.reference.val()) this.showHierarchy(response.arvore);
               options.success(response);
               this.notifyBatchChange();
             }).catch((error) => {
+              if (this.reference) this.clearHierarchy("Falha ao consultar a hierarquia.");
               this.completeInitialRead(error);
               options.error(error);
             });

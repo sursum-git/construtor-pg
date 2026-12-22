@@ -2472,3 +2472,28 @@ body textarea {
 .crud-row-link-has-icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .crud-row-link-icon-only { width: 32px; height: 32px; border-radius: 4px; color: var(--crud-title); text-decoration: none; }
 .crud-row-link-icon-only:hover, .crud-row-link-icon-only:focus-visible { background: var(--crud-accent-soft); outline: 1px solid var(--crud-accent-border); }
+
+.crud-hierarchy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.crud-hierarchy-bar label { font-weight: 600; }
+.crud-hierarchy-bar input {
+  border: 1px solid var(--crud-border);
+  border-radius: 4px;
+  padding: 6px;
+  color: inherit;
+  background: var(--crud-surface);
+}
+.crud-hierarchy-bar [role=status] { margin-right: auto; }
+.crud-hierarchy-body { max-height: 46vh; overflow: auto; }
+.crud-hierarchy-body .k-treeview { margin-top: 10px; min-width: max-content; }
+.crud-hierarchy-body .k-treeview-item > .k-treeview-group {
+  border-inline-start: 1px solid var(--crud-border);
+  margin-inline-start: 10px;
+}
+.crud-hierarchy-body .k-treeview-top,
+.crud-hierarchy-body .k-treeview-mid,
+.crud-hierarchy-body .k-treeview-bot { padding-block: 2px; }

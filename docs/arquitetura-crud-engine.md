@@ -1609,3 +1609,11 @@ Demo e produção compartilham HomeEngine, CSS e validador; produção continua 
 O link preserva destino screenId e contexto de cada registro; não altera permissões. A coluna somente ícone usa80px e a textual130px. Vale para grid e cartões móveis, que compartilham o renderizador. Produção continua por metadados autorizados do backend e publica pelo Builder oficial. Sem alteração em bibliotecas Kendo.
 
 AuditoriaCIW21/10: RuntimeAuditAccessPolicy aplicaescopoobrigatório antesfiltros/count/findRow; PublishedModuleCatalog obtémHomeassinada+filhas eexcluirootsdeoutrosmódulos. ciw.audit.read libera somente read/get das2telasnativas semadmin; AuthService.resolveLiveSubscriberAccess revalidalocalaccount/vínculoassinado eusa mergeexistente. Ausênciadevínculoneganãoadmin. RecursosORMauditguardados por RuntimeAuditResourceGuard. Generic entity.crud rejeita payload.entityCode divergentedaconfigassinada. Cachecontainerdeveserreconstruídoao adicionardependênciasopcionais epreflightcomprovarinjeção; ausênciadepolicynegaaudit503. Nenhumreseed/mudançadosJSONsassinadosnativos. Estadooperacionalemdocs/continuidade-codex.md.
+
+### Árvore de vínculos com vigência
+
+Ative `crud.grid.hierarchyTree: true` no CRUD Kendo. A grade mantém o histórico paginado.
+O mesmo endpoint autorizado de leitura recebe `referencia` (AAAA-MM-DD, inicialmente hoje no navegador)
+e devolve também `arvore` completa, limitada ao escopo autorizado e à data. Cada nó tem
+`id` único, `parentId` nulo na raiz e `text` simples. Não envie HTML nem ciclos.
+Veja `examples/hierarchy-tree.fragment.json`. A tela continua usando screenId e endpointId.

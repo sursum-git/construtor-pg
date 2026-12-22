@@ -1,0 +1,12 @@
+{
+  "crud": { "grid": { "hierarchyTree": true } },
+  "readRequest": { "referencia": "2026-12-01", "take": 20, "skip": 0 },
+  "readResponse": {
+    "data": [], "total": 0,
+    "arvore": [
+      { "id": 1, "parentId": null, "text": "Direção" },
+      { "id": 2, "parentId": 1, "text": "Regional" },
+      { "id": 3, "parentId": 2, "text": "Equipe" }
+    ]
+  }
+}
