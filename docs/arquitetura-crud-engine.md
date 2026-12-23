@@ -1617,3 +1617,5 @@ O mesmo endpoint autorizado de leitura recebe `referencia` (AAAA-MM-DD, inicialm
 e devolve também `arvore` completa, limitada ao escopo autorizado e à data. Cada nó tem
 `id` único, `parentId` nulo na raiz e `text` simples. Não envie HTML nem ciclos.
 Veja `examples/hierarchy-tree.fragment.json`. A tela continua usando screenId e endpointId.
+
+O retorno opcional `participantes` lista todos os pares `id` e `text` autorizados. Campos inteiros com `editor: "dropdown"`, `options: []` e `hierarchyMember: true` usam esses nomes na grade e no formulário. Os participantes ausentes da árvore ficam em um grupo visual separado. Quando a árvore está vazia, `referencia_sugerida` em AAAA-MM-DD oferece um atalho sem alterar a data automaticamente.

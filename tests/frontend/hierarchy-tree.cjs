@@ -16,7 +16,7 @@ const { chromium } = require("playwright");
           dataModel:{primaryKey:"id",fields:{id:{type:"integer"}}}},
         httpClient:{request:async ({data}) => {
           window.reference = data.referencia;
-          return {data:[],total:0,arvore:data.referencia === "2026-01-01" ? [] : [
+          return {data:[],total:0,participantes:[{id:1,text:"Raiz"}],referencia_sugerida:"2096-04-01",arvore:data.referencia === "2026-01-01" ? [] : [
             {id:3,parentId:2,text:"<img src=x>"},
             {id:1,parentId:null,text:"Raiz"},
             {id:4,parentId:1,text:"Outro"},
@@ -37,6 +37,10 @@ const { chromium } = require("playwright");
     await tree.locator("li li li").waitFor({state:"visible",timeout:3000});
     await tree.locator("input").fill("2026-01-01");
     await tree.getByText("Nenhum vínculo nesta data.").waitFor({timeout:3000});
+    await tree.getByText("Sem vínculo na data (1)").waitFor({timeout:3000});
+    await tree.getByText("Ver vínculos em 01/04/2096").click();
+    await tree.locator("li li li").waitFor({state:"visible",timeout:3000});
+    assert.equal(await tree.locator("input").inputValue(), "2096-04-01");
     console.log("OK árvore multinível, texto seguro, controles e vigência");
   } finally { await browser.close(); }
 })().catch(error => {console.error(error);process.exitCode=1;});

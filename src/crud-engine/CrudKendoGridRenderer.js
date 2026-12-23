@@ -62,6 +62,8 @@
         else this.clearHierarchy("Informe uma data válida.");
       });
       this.treeHost = $('<div class="crud-hierarchy-body"></div>').appendTo(panel);
+      this.suggestion = $('<button type="button" class="k-button k-button-md k-rounded-md k-button-solid k-button-solid-primary"></button>')
+        .hide().appendTo(bar).on("click", () => this.reference.val(this.suggestedDate).trigger("change"));
       this.treeStatus = $('<span role="status"></span>').appendTo(bar);
       for (const [title, action] of [["Expandir tudo", "expand"], ["Recolher tudo", "collapse"]]) {
         $('<button type="button" class="k-button k-button-md k-rounded-md k-button-solid k-button-solid-base"></button>')
@@ -75,11 +77,12 @@
     clearHierarchy(message) {
       if (this.tree) this.tree.destroy();
       this.tree = null;
+      this.suggestion.hide();
       this.treeHost.empty();
       this.treeStatus.text(message);
     }
 
-    showHierarchy(rows) {
+    showHierarchy(rows, participants, suggestedDate) {
       this.clearHierarchy("Não foi possível exibir a hierarquia.");
       if (!Array.isArray(rows)) return;
       const nodes = new Map();
@@ -97,11 +100,28 @@
       const pending = roots.slice();
       for (const node of pending) node.items.forEach(child => pending.push(child));
       if (pending.length !== rows.length) return;
-      if (!rows.length) return this.clearHierarchy("Nenhum vínculo nesta data.");
+      const people = global.CrudUtils.ensureArray(participants);
+      const choices = people.map(person => ({value: person.id, text: String(person.text)}));
+      choices.sort((a,b) => a.text.localeCompare(b.text, "pt-BR"));
+      for (const field of Object.values(this.definition.dataModel.fields)) {
+        if (field.hierarchyMember === true && field.editor === "dropdown") {
+          field.options = [{value:"", text:"Selecione"}, ...choices];
+        }
+      }
+      const separate = choices.filter(person => !nodes.has(person.value));
+      if (separate.length) {
+        roots.push({text: "Sem vínculo na data (" + separate.length + ")", expanded: !rows.length,
+          items: separate.map(person => ({text:person.text}))});
+      }
+      if (!rows.length && /^\d{4}-\d{2}-\d{2}$/.test(suggestedDate)) {
+        this.suggestedDate = suggestedDate;
+        this.suggestion.text("Ver vínculos em " + suggestedDate.split("-").reverse().join("/")).show();
+      }
+      if (!roots.length) return this.clearHierarchy("Nenhum vínculo nesta data.");
       this.tree = $("<div></div>").appendTo(this.treeHost).kendoTreeView({
         dataSource: roots, loadOnDemand: false, animation: false
       }).data("kendoTreeView");
-      this.treeStatus.text(rows.length + " registros");
+      this.treeStatus.text(rows.length ? rows.length + " participantes vinculados" : "Nenhum vínculo nesta data.");
     }
 
     destroy() {
@@ -998,7 +1018,7 @@
                   this.batchOriginals.set(String(row[this.definition.dataModel.primaryKey]), this.batchOriginalValues(row));
                 });
               }
-              if (this.reference && payload.referencia === this.reference.val()) this.showHierarchy(response.arvore);
+              if (this.reference && payload.referencia === this.reference.val()) this.showHierarchy(response.arvore, response.participantes, response.referencia_sugerida);
               options.success(response);
               this.notifyBatchChange();
             }).catch((error) => {

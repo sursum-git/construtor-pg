@@ -3,6 +3,8 @@
   "readRequest": { "referencia": "2026-12-01", "take": 20, "skip": 0 },
   "readResponse": {
     "data": [], "total": 0,
+    "participantes": [{"id":1,"text":"Direção"},{"id":2,"text":"Regional"},{"id":3,"text":"Equipe"},{"id":4,"text":"Sem equipe"}],
+    "referencia_sugerida": null,
     "arvore": [
       { "id": 1, "parentId": null, "text": "Direção" },
       { "id": 2, "parentId": 1, "text": "Regional" },
